@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platformer Game</title>
+    <script src="https://unpkg.com/kaboom@2000/dist/kaboom.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+        canvas {
+            border: 4px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <h1>Platformer Game</h1>
+    
+    <script>
+        // Initialize Kaboom
+        kaboom({
+            width: 800,
+            height: 600,
+            background: [135, 206, 235], // Sky blue background
+        });
+
+        // Create player (red square)
+        const player = add([
+            rect(40, 40),
+            pos(100, 100),
+            area(),
+            body({ gravityScale: 1 }),
+            color(255, 0, 0), // Red
+            outline(2, rgb(150, 0, 0)),
+            "player"
+        ]);
+
+        // Create platforms
+        // Ground platform
+        add([
+            rect(800, 40),
+            pos(0, 560),
+            area(),
+            solid(),
+            color(34, 139, 34), // Green
+            outline(2, rgb(0, 100, 0)),
+            "platform"
+        ]);
+
+        // Floating platforms
+        add([
+            rect(200, 20),
+            pos(200, 400),
+            area(),
+            solid(),
+            color(139, 69, 19), // Brown
+            outline(2, rgb(80, 40, 0)),
+            "platform"
+        ]);
+
+        add([
+            rect(200, 20),
+            pos(500, 300),
+            area(),
+            solid(),
+            color(139, 69, 19), // Brown
+            outline(2, rgb(80, 40, 0)),
+            "platform"
+        ]);
+
+        add([
+            rect(150, 20),
+            pos(100, 200),
+            area(),
+            solid(),
+            color(139, 69, 19), // Brown
+            outline(2, rgb(80, 40, 0)),
+            "platform"
+        ]);
+
+        add([
+            rect(200, 20),
+            pos(600, 150),
+            area(),
+            solid(),
+            color(139, 69, 19), // Brown
+            outline(2, rgb(80, 40, 0)),
+            "platform"
+        ]);
+
+        // Player movement
+        let SPEED = 1000;
+        let JUMP_FORCE = 600;
+
+        // Apply movement each frame - check keys directly
+        onUpdate(() => {
+            // Check for left movement
+            if (isKeyDown("a") || isKeyDown("A") || isKeyDown("left") || isKeyDown("arrowleft")) {
+                player.move(-SPEED * dt(), 0);
+            }
+            // Check for right movement
+            if (isKeyDown("d") || isKeyDown("D") || isKeyDown("right") || isKeyDown("arrowright")) {
+                player.move(SPEED * dt(), 0);
+            }
+        });
+
+        // Jump controls - try multiple key name formats
+        onKeyPress("space", () => {
+            if (player.isGrounded()) {
+                player.jump(JUMP_FORCE);
+            }
+        });
+
+        onKeyPress("w", () => {
+            if (player.isGrounded()) {
+                player.jump(JUMP_FORCE);
+            }
+        });
+
+        onKeyPress("W", () => {
+            if (player.isGrounded()) {
+                player.jump(JUMP_FORCE);
+            }
+        });
+
+        onKeyPress("up", () => {
+            if (player.isGrounded()) {
+                player.jump(JUMP_FORCE);
+            }
+        });
+
+        onKeyPress("arrowup", () => {
+            if (player.isGrounded()) {
+                player.jump(JUMP_FORCE);
+            }
+        });
+
+        // Keep player on screen and handle boundaries
+        player.onUpdate(() => {
+            try {
+                const pos = player.pos;
+                if (!pos) return;
+                
+                // Wrap around horizontally
+                if (pos.x < 0) {
+                    player.moveTo(800, pos.y || 100);
+                }
+                if (pos.x > 800) {
+                    player.moveTo(0, pos.y || 100);
+                }
+                
+                // Reset if falls off screen
+                if (pos.y > 600) {
+                    player.moveTo(100, 100);
+                }
+            } catch (e) {
+                // Ignore errors if pos is not available yet
+            }
+        });
+
+        // Add instructions text
+        add([
+            text("Controls:\nA/D or Arrow Keys: Move\nSPACE/W/UP: Jump", {
+                size: 18,
+                width: 250,
+            }),
+            pos(10, 10),
+            color(255, 255, 255),
+            fixed(),
+            outline(2, rgb(0, 0, 0)),
+        ]);
+    </script>
+</body>
+</html>
