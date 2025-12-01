@@ -1,0 +1,13 @@
+[build]
+  # No build command needed for static HTML
+  publish = "."
+
+[[redirects]]
+  # Redirect root to index.html (handled automatically, but explicit is good)
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[build.environment]
+  # No environment variables needed for this static site
+
